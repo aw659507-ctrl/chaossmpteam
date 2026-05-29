@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chaos SMP</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;}
+    body{background:#000;color:#fff;overflow-x:hidden;}
+
+    canvas{
+      position:fixed;
+      top:0;
+      left:0;
+      z-index:-1;
+    }
+
+    header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:20px 40px;
+      border-bottom:1px solid #222;
+    }
+
+    header h1{letter-spacing:3px;}
+
+    nav a{
+      color:#aaa;
+      margin-left:20px;
+      text-decoration:none;
+    }
+
+    nav a:hover{color:#fff;}
+
+    .hero{text-align:center;padding:120px 20px;position:relative;}
+
+    .glow{
+      position:absolute;
+      width:400px;
+      height:400px;
+      background:purple;
+      filter:blur(150px);
+      top:50%;left:50%;transform:translate(-50%,-50%);
+      opacity:0.3;
+      z-index:-1;
+    }
+
+    .hero h2{
+      font-size:60px;
+      background:linear-gradient(90deg,purple,red);
+      -webkit-background-clip:text;
+      color:transparent;
+    }
+
+    .btn{padding:12px 20px;border:none;border-radius:10px;cursor:pointer;font-weight:bold;}
+    .btn-purple{background:purple;color:#fff;}
+    .btn-dark{background:#111;color:#fff;border:1px solid #333;}
+
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;padding:40px;text-align:center;}
+
+    .card{background:#111;border:1px solid #222;padding:20px;border-radius:20px;}
+
+    section{padding:80px 20px;max-width:1000px;margin:auto;}
+
+    .shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;}
+
+    .shop-item{background:#0a0a0a;border:1px solid #222;padding:20px;border-radius:20px;text-align:center;}
+
+    footer{text-align:center;padding:30px;border-top:1px solid #111;color:#555;}
+
+    /* ADMIN */
+    #adminPanel{
+      position:fixed;
+      right:20px;
+      bottom:20px;
+      background:#111;
+      border:1px solid #333;
+      padding:15px;
+      border-radius:10px;
+      display:none;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<header>
+  <h1 id="serverName">CHAOS SMP</h1>
+  <nav>
+    <a href="#about">O serwerze</a>
+    <a href="#shop">ItemShop</a>
+    <a href="#discord">Discord</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h2>CHAOS SMP</h2>
+  <p id="status">Sprawdzanie statusu...</p>
+  <button class="btn btn-purple" onclick="copyIP()">Skopiuj IP</button>
+</section>
+
+<section class="stats">
+  <div class="card">
+    <h2>1.20+</h2>
+    <p>Wersja</p>
+  </div>
+  <div class="card">
+    <h2 id="online">...</h2>
+    <p>Graczy online</p>
+  </div>
+  <div class="card">
+    <h2 id="statusBox">...</h2>
+    <p>Status</p>
+  </div>
+</section>
+
+<section id="shop">
+  <h2>ITEMSHOP</h2>
+  <div class="shop">
+    <div class="shop-item"><h3>VIP</h3><button class="btn btn-purple">Kup</button></div>
+    <div class="shop-item"><h3>MVP+</h3><button class="btn btn-purple">Kup</button></div>
+    <div class="shop-item"><h3>LEGEND</h3><button class="btn btn-purple">Kup</button></div>
+  </div>
+</section>
+
+<section id="discord">
+  <h2>Discord</h2>
+  <a href="https://discord.gg/chaossmp" target="_blank">
+    <button class="btn btn-purple">Dołącz</button>
+  </a>
+</section>
+
+<section id="faq">
+  <h2>FAQ</h2>
+  <p>Serwer: Survival SMP</p>
+</section>
+
+<footer>
+  © 2026 Chaos SMP
+</footer>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel">
+  <p>Admin Panel</p>
+  <button onclick="changeName()">Zmień nazwę</button>
+  <button onclick="closeAdmin()">Zamknij</button>
+</div>
+
+<script>
+const IP = "play.chaossmp.pl";
+
+function copyIP(){
+  navigator.clipboard.writeText(IP);
+  alert("IP skopiowane!");
+}
+
+// MINECRAFT API
+async function loadStatus(){
+  try{
+    const res = await fetch(`https://api.mcsrvstat.us/2/${IP}`);
+    const data = await res.json();
+
+    document.getElementById("online").innerText = data.players?.online || 0;
+    document.getElementById("statusBox").innerText = data.online ? "ONLINE" : "OFFLINE";
+    document.getElementById("status").innerText = data.online ? "SERWER ONLINE" : "SERWER OFFLINE";
+  }catch(e){
+    console.log(e);
+  }
+}
+
+setInterval(loadStatus,5000);
+loadStatus();
+
+// PARTICLES
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+
+for(let i=0;i<80;i++){
+  particles.push({
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height,
+    r:Math.random()*2,
+    dx:(Math.random()-0.5),
+    dy:(Math.random()-0.5)
+  });
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="white";
+
+  particles.forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fill();
+
+    p.x+=p.dx;
+    p.y+=p.dy;
+
+    if(p.x<0||p.x>canvas.width)p.dx*=-1;
+    if(p.y<0||p.y>canvas.height)p.dy*=-1;
+  });
+
+  requestAnimationFrame(animate);
+}
+animate();
+
+// ADMIN PANEL
+function openAdmin(){
+  let pass = prompt("Hasło admina:");
+  if(pass=="chaos123"){
+    document.getElementById("adminPanel").style.display="block";
+  }
+}
+
+function closeAdmin(){
+  document.getElementById("adminPanel").style.display="none";
+}
+
+function changeName(){
+  let name = prompt("Nowa nazwa serwera:");
+  if(name){
+    document.getElementById("serverName").innerText = name;
+    localStorage.setItem("serverName",name);
+  }
+}
+
+window.onload = ()=>{
+  let saved = localStorage.getItem("serverName");
+  if(saved) document.getElementById("serverName").innerText = saved;
+}
+</script>
+
+</body>
+</html>
